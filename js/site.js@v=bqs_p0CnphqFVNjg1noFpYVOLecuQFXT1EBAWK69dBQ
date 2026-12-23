@@ -1,0 +1,28 @@
+// No celular, o botão flutuante some enquanto um botão de WhatsApp da página está visível.
+const flutuante = document.querySelector(".zap-fixo");
+const botoes = document.querySelectorAll('main a.botao[href*="api.whatsapp.com"]');
+if (flutuante && botoes.length && "IntersectionObserver" in window) {
+  const visiveis = new Set();
+  const observador = new IntersectionObserver((entradas) => {
+    for (const e of entradas) e.isIntersecting ? visiveis.add(e.target) : visiveis.delete(e.target);
+    flutuante.classList.toggle("recolhido", visiveis.size > 0);
+  });
+  botoes.forEach((b) => observador.observe(b));
+}
+
+// "Copiar link" nos textos: só aparece onde a área de transferência está disponível (HTTPS).
+for (const botao of document.querySelectorAll(".copiar-link")) {
+  if (!navigator.clipboard) continue;
+  botao.hidden = false;
+  const rotulo = botao.lastChild;
+  const original = rotulo.textContent;
+  botao.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(botao.dataset.url);
+      rotulo.textContent = " Link copiado";
+    } catch {
+      rotulo.textContent = " Não deu para copiar";
+    }
+    setTimeout(() => (rotulo.textContent = original), 2500);
+  });
+}
